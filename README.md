@@ -51,6 +51,6 @@ The form validates input, rejects cross-origin posts, rate-limits by connection 
 
 ## Before publishing
 
-- Restore the video files (see above) and confirm the email address in `content/site.mjs`.
+- Restore the video files (see above). The email address is confirmed as chnikhilesh5@gmail.com.
 - Remove `<meta name="robots" content="noindex">` from `src/render/layout.mjs`.
 - Choose a host and a contact delivery service. The server binds to `127.0.0.1` by default.

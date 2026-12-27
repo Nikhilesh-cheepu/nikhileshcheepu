@@ -49,16 +49,9 @@ export const sites = [
   { id: "shantilal", name: "Shantilal Hospital", what: "24/7 hospital site with doctors, departments and bookings.", url: "https://shantilalhospital.in" },
   { id: "prodental", name: "Pro Dental", what: "Dental implant clinic site with an admin area.", url: "https://prodentalclinics.com" },
   { id: "tribeca", name: "Tribeca Cafe", what: "Café site with event tickets, loyalty and payments.", url: "https://cafetribeca.in" },
-  { id: "bassik", name: "Bassik", what: "Growth agency site and a reservations hub for venues.", url: "https://bassik.in" },
-  { id: "clubrogue", name: "Club Rogue", what: "Table booking for three outlets.", url: "https://clubrogue.in" },
-  { id: "hopcity", name: "Hopcity Brew Co.", what: "Rooftop microbrewery launch page with a guest list.", url: "https://hopcitybrew.co" },
   { id: "skyhy", name: "SkyHy Live", what: "Rooftop venue site with packages and reservations.", url: "https://www.skyhy.live" },
-  { id: "alehouse", name: "Alehouse", what: "Pub site with menu, offers, tickets and table booking.", url: "https://www.alehouse.club" },
-  { id: "kiik69", name: "KIIK 69 Sports Bar", what: "Sports bar site with an easy-to-update menu.", url: null },
-  { id: "firefly", name: "Firefly", what: "Telugu club site for food, DJs and party nights.", url: null },
-  { id: "jsliveevents", name: "JS Live Events", what: "LED, live-streaming and drone event company.", url: null },
-  { id: "mirchixpress", name: "Mirchi Xpress", what: "Catering site with an enquiry form.", url: null },
-  { id: "avocart", name: "Avocart", what: "Launch page with an editable admin.", url: null },
+  { id: "kiik69", name: "KIIK 69 Sports Bar", what: "Sports bar site with an easy-to-update menu.", url: "https://kiik69.com" },
+  { id: "firefly", name: "Firefly", what: "Telugu club site for food, DJs and party nights.", url: "https://fireflyteluguclub.com" },
 ];
 
 export const services = [

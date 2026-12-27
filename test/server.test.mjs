@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { createApp } from "../src/app.mjs";
 import { createRateLimiter } from "../src/contact.mjs";
 import { openStore } from "../src/store.mjs";
+import { sites } from "../content/site.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let server;
@@ -48,7 +49,7 @@ test("the portfolio API lists videos and websites", async () => {
   const body = await res.json();
   assert.equal(body.name, "Cheepu Nikhilesh");
   assert.ok(body.videos.length >= 8);
-  assert.ok(body.websites.length >= 10);
+  assert.deepEqual(body.websites.map((w) => w.id), sites.map((s) => s.id));
 });
 
 test("unknown routes return the 404 page", async () => {
