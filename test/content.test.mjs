@@ -7,7 +7,6 @@ import { dirname, join } from "node:path";
 import { renderHome } from "../src/render/home.mjs";
 import { renderNotFound, renderContactResult } from "../src/render/pages.mjs";
 import { featured, sites, services, contact } from "../content/site.mjs";
-import { videos } from "../content/videos.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const file = (ref) => join(root, "public", ref.replace("/assets/", ""));
@@ -72,10 +71,9 @@ test("contact details are exactly the ones supplied, nothing else", () => {
   assert.deepEqual([...emails], [contact.email], "only the supplied email appears");
 });
 
-test("counts shown on the page come from the data", () => {
+test("services are listed and no video or website counts are shown", () => {
   const home = renderHome();
-  assert.match(home, new RegExp(`${videos.length} videos`));
-  assert.match(home, new RegExp(`${sites.length} websites`));
+  assert.doesNotMatch(home.replace(/<[^>]+>/g, " "), /\b\d+\s+(videos|websites|sites)\b/i);
   assert.equal(services.length, 6);
   for (const name of ["Google Ads", "SEO", "SMO", "AI agents"]) assert.match(home, new RegExp(name), name);
   assert.doesNotMatch(home, /Tools I use/);

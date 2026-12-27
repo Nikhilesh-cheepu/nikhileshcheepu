@@ -41,8 +41,6 @@ export const featured = [
   return { id, kind, title: v.title.replace(/\s*×\s*Shantilal/, ""), duration: v.duration, summary: v.summary, src: v.media.src, poster: v.media.poster };
 });
 
-export const videoCount = videos.length;
-
 /*
  * Websites, shown in this order. `url` turns the card into a link.
  * A screenshot at public/media/sites/previews/<id>.webp (16:10) fills the laptop screen; otherwise the logo shows.

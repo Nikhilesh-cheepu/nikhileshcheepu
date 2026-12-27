@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { html } from "./html.mjs";
 import { layout } from "./layout.mjs";
-import { me, hook, featured, videoCount, sites, services, about, contact } from "../../content/site.mjs";
+import { me, hook, featured, sites, services, about, contact } from "../../content/site.mjs";
 import { heroReel } from "../../content/videos.mjs";
 import { contactTopics } from "../../content/portfolio.mjs";
 
@@ -71,8 +71,8 @@ const hero = () => {
               : html`<img class="phone-video" src="${heroReel.poster}" alt="" width="432" height="768">`}
           </div>
           <span class="tag tag-ai">🤖 AI agents</span>
-          <span class="tag tag-web">💻 ${sites.length} websites</span>
-          <span class="tag tag-video">🎬 ${videoCount} videos</span>
+          <span class="tag tag-web">💻 Websites &amp; apps</span>
+          <span class="tag tag-video">🎬 Videos</span>
         </div>
       </div>
     </div>
