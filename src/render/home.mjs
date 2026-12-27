@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { html } from "./html.mjs";
 import { layout } from "./layout.mjs";
-import { me, hook, featured, videoCount, sites, about, skills, tools, contact } from "../../content/site.mjs";
+import { me, hook, featured, videoCount, sites, services, about, contact } from "../../content/site.mjs";
 import { heroReel } from "../../content/videos.mjs";
 import { contactTopics } from "../../content/portfolio.mjs";
 
@@ -11,48 +11,58 @@ const publicDir = join(dirname(fileURLToPath(import.meta.url)), "../../public");
 const asset = (path) => existsSync(join(publicDir, path.replace("/assets/", ""))) ? path : null;
 
 const duration = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const domain = (url) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const preview = (id) => asset(`/assets/media/sites/previews/${id}.webp`);
+const logo = (id) => asset(`/assets/media/sites/${id}.webp`) ?? asset(`/assets/media/sites/${id}.svg`);
 
 const ICONS = {
-  film: html`<path d="M4 5h16v14H4z M4 9h16 M4 15h16 M8 5v4 M12 5v4 M16 5v4 M8 15v4 M12 15v4 M16 15v4"/>`,
-  cube: html`<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5 M12 12v9 M12 12L4 7.5"/>`,
+  bot: html`<path d="M12 3v3 M7 8h10a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z M9 13h.01 M15 13h.01 M9.5 16.5h5"/>`,
   code: html`<path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16"/>`,
-  spark: html`<path d="M12 3v5 M12 16v5 M3 12h5 M16 12h5 M6 6l3 3 M15 15l3 3 M18 6l-3 3 M9 15l-3 3"/>`,
+  film: html`<path d="M4 5h16v14H4z M4 9h16 M4 15h16 M8 5v4 M12 5v4 M16 5v4 M8 15v4 M12 15v4 M16 15v4"/>`,
+  ads: html`<path d="M4 10v4h3l6 4V6L7 10z M17 9a4 4 0 0 1 0 6 M19.5 6.5a8 8 0 0 1 0 11"/>`,
+  search: html`<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M16 16l4.5 4.5"/>`,
+  share: html`<path d="M18 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M6 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M18 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z M8.7 10.7l6.6-3.4 M8.7 13.3l6.6 3.4"/>`,
+  briefcase: html`<path d="M4 8h16v11H4z M9 8V5h6v3 M4 13h16"/>`,
+  plate: html`<path d="M12 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z M3 4v6a2 2 0 0 0 2 2v8 M3 4v4 M7 4v6a2 2 0 0 1-2 2 M21 4c-2 1-2 5-2 8h2v8"/>`,
+  rocket: html`<path d="M14 4c3 0 6 3 6 6l-7 7-6-6z M7 11l-3 1 2 2 M13 17l-1 3-2-2 M8 16l-3 3 M15 9h.01"/>`,
+  sound: html`<path d="M4 10v4h3l5 4V6l-5 4z M16 9.5a3.5 3.5 0 0 1 0 5 M18.5 7a7 7 0 0 1 0 10"/>`,
+  whatsapp: html`<path d="M4 20l1.3-4A8 8 0 1 1 8 18.8z M9 9c0 3 3 6 6 6l1.2-1.4-2-1-.9.8c-1-.4-2.3-1.7-2.7-2.7l.8-.9-1-2z"/>`,
+  phone: html`<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>`,
+  mail: html`<path d="M3 6h18v12H3z M3 7l9 6 9-6"/>`,
+  arrow: html`<path d="M7 17L17 7 M9 7h8v8"/>`,
 };
-const icon = (name) => html`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+const icon = (name, cls = "icon") => html`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+
+const whatsappHref = () => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
 
 const hero = () => {
-  const showcase = sites.find((s) => asset(`/assets/media/sites/${s.id}.webp`)) ?? sites[0];
+  const shot = sites.find((s) => preview(s.id)) ?? null;
   return html`
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+    <div class="blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
     <div class="shell hero-inner">
       <div class="hero-copy">
         <p class="hero-kicker" data-intro>${hook.kicker}</p>
-        <h1 id="hero-title" class="hero-title" data-intro>
-          ${hook.lines.map((l) => html`<span>${l}</span>`)}
-          <span class="grad">${hook.accent}</span>
-        </h1>
+        <h1 id="hero-title" class="hero-title" data-intro>${hook.title} <span class="grad">${hook.accent}</span></h1>
         <p class="hero-intro" data-intro>${hook.intro}</p>
+        <ul class="hero-chips" role="list" data-intro>${hook.chips.map((c) => html`<li>${c}</li>`)}</ul>
         <div class="hero-actions" data-intro>
-          <a class="btn btn-primary" href="#videos">Watch my videos</a>
-          <a class="btn btn-ghost" href="#websites">See my websites</a>
+          <a class="btn btn-primary" href="${whatsappHref()}" target="_blank" rel="noopener noreferrer">${icon("whatsapp", "btn-icon")}WhatsApp me<span class="visually-hidden"> (opens WhatsApp)</span></a>
+          <a class="btn btn-ghost" href="#videos">See my work</a>
         </div>
-        <ul class="hero-roles" role="list" data-intro>
-          ${me.roles.map((r) => html`<li>${r}</li>`)}
-          <li>${me.location}</li>
-        </ul>
       </div>
       <div class="scene" data-scene aria-hidden="true">
         <div class="scene-inner">
+          <span class="shape orb"><b>AI</b></span>
           <div class="shape cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <span class="shape sphere s1"></span>
           <span class="shape sphere s2"></span>
           <span class="shape ring"></span>
-          <span class="shape pill"></span>
-          <div class="browser browser-hero site-theme-${showcase.id}">
-            <div class="browser-bar"><i></i><i></i><i></i><span>${showcase.name.toLowerCase().replace(/[^a-z0-9]+/g, "")}.in</span></div>
-            <div class="browser-view"><img src="/assets/media/sites/${showcase.id}.${showcase.id === "firefly" ? "svg" : "webp"}" alt="" width="320" height="180"></div>
-          </div>
+          ${shot
+            ? html`<div class="browser browser-hero">
+            <div class="browser-bar"><i></i><i></i><i></i><span>${domain(shot.url ?? shot.name)}</span></div>
+            <div class="browser-view"><img src="${preview(shot.id)}" alt="" width="960" height="600"></div>
+          </div>`
+            : ""}
           <div class="phone">
             ${asset(heroReel.src)
               ? html`<video class="phone-video" muted playsinline loop preload="none" poster="${heroReel.poster}" data-hero-reel>
@@ -60,121 +70,109 @@ const hero = () => {
             </video>`
               : html`<img class="phone-video" src="${heroReel.poster}" alt="" width="432" height="768">`}
           </div>
-          <span class="tag tag-video">🎬 ${videoCount} videos</span>
+          <span class="tag tag-ai">🤖 AI agents</span>
           <span class="tag tag-web">💻 ${sites.length} websites</span>
+          <span class="tag tag-video">🎬 ${videoCount} videos</span>
         </div>
       </div>
     </div>
   </section>`;
 };
 
+const rowHead = (id, title, label) => html`
+    <div class="shell row-head">
+      <h2 id="${id}-title" class="row-title">${title}</h2>
+      <div class="row-arrows" data-shelf-arrows hidden>
+        <button class="shelf-btn" type="button" data-shelf-prev aria-label="Previous ${label}">${"‹"}</button>
+        <button class="shelf-btn" type="button" data-shelf-next aria-label="More ${label}">${"›"}</button>
+      </div>
+    </div>`;
+
 const videoCard = (v, i) => {
-  const media = html`
-      <span class="vcard-media">
-        <img src="${v.poster}" alt="" width="540" height="960" ${i > 3 ? html`loading="lazy"` : ""} decoding="async">
-        ${asset(v.src) ? html`<span class="vcard-play" aria-hidden="true"></span>` : html`<span class="vcard-soon">Video coming soon</span>`}
-        <span class="vcard-dur">${duration(v.duration)}</span>
-      </span>
-      <span class="vcard-kind">${v.kind}</span>`;
-  return asset(v.src)
-    ? html`
-  <li class="vcard" data-tilt>
-    <a class="vcard-link" href="${v.src}" data-clip data-title="${v.title}" data-description="${v.summary}" data-poster="${v.poster}">
-      ${media}
-      <span class="vcard-title">${v.title}<span class="visually-hidden">. Play video.</span></span>
+  const lazy = i > 3 ? html`loading="lazy"` : "";
+  if (!asset(v.src)) {
+    return html`
+  <li class="vcard is-still">
+    <span class="vcard-media"><img src="${v.poster}" alt="${v.title} (${v.kind})" width="540" height="960" ${lazy} decoding="async"></span>
+  </li>`;
+  }
+  return html`
+  <li class="vcard">
+    <a class="vcard-media" href="${v.src}" data-clip data-title="${v.title}" data-description="${v.summary}" data-poster="${v.poster}">
+      <video class="vcard-video" muted playsinline loop preload="none" poster="${v.poster}" data-inline><source src="${v.src}" type="video/mp4"></video>
+      <span class="vcard-dur" aria-hidden="true">${duration(v.duration)}</span>
+      <span class="vcard-sound" aria-hidden="true">${icon("sound", "sound-icon")}</span>
+      <span class="visually-hidden">Play ${v.title} with sound</span>
     </a>
-  </li>`
-    : html`
-  <li class="vcard is-soon" data-tilt>
-    <div class="vcard-link">
-      ${media}
-      <span class="vcard-title">${v.title}</span>
-    </div>
   </li>`;
 };
 
 const videosSection = () => html`
   <section class="videos" id="videos" aria-labelledby="videos-title">
-    <div class="shell">
-      <div class="section-head" data-reveal>
-        <p class="section-kicker">Video editing &amp; motion</p>
-        <h2 id="videos-title">Videos I’ve made</h2>
-        <p class="section-sub">Tap any video to play it with sound. Swipe or use the arrows for more.</p>
-      </div>
-    </div>
+    ${rowHead("videos", "Videos I’ve made", "videos")}
     <div class="shelf" data-shelf>
-      <button class="shelf-btn shelf-prev" type="button" data-shelf-prev aria-label="Previous videos" hidden>‹</button>
       <ul class="shelf-track" role="list" data-shelf-track>${featured.map(videoCard)}</ul>
-      <button class="shelf-btn shelf-next" type="button" data-shelf-next aria-label="More videos" hidden>›</button>
     </div>
   </section>`;
 
 const siteCard = (s) => {
-  const preview = asset(`/assets/media/sites/previews/${s.id}.webp`);
-  const logo = asset(`/assets/media/sites/${s.id}.webp`) ?? asset(`/assets/media/sites/${s.id}.svg`);
-  const domain = s.url ? s.url.replace(/^https?:\/\//, "").replace(/\/$/, "") : null;
-  return html`
-  <li class="site" data-reveal>
-    <div class="browser site-theme-${s.id}" data-tilt ${preview ? "" : html`aria-hidden="true"`}>
-      <div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${domain ?? "link coming soon"}</span></div>
-      <div class="browser-view${preview ? " has-shot" : ""}">
-        ${preview
-          ? html`<img src="${preview}" alt="Screenshot of the ${s.name} website" width="1280" height="800" loading="lazy" decoding="async">`
-          : logo
-            ? html`<img src="${logo}" alt="" width="320" height="180" loading="lazy" decoding="async">`
-            : html`<span class="browser-word">${s.name}</span>`}
-      </div>
-    </div>
-    <div class="site-body">
-      <h3>${s.name}</h3>
-      <p>${s.what}</p>
-      <ul class="chips" role="list">${s.stack.map((t) => html`<li>${t}</li>`)}</ul>
-      ${s.url
-        ? html`<a class="site-link" href="${s.url}" target="_blank" rel="noopener noreferrer">Visit site <span aria-hidden="true">↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>`
-        : html`<span class="site-link is-pending">Link coming soon</span>`}
-    </div>
-  </li>`;
+  const shot = preview(s.id);
+  const mark = logo(s.id);
+  const screen = html`
+      <span class="laptop" aria-hidden="true">
+        <span class="laptop-screen site-theme-${s.id}">
+          <span class="laptop-view${shot ? " has-shot" : ""}">
+            ${shot
+              ? html`<img src="${shot}" alt="" width="960" height="600" loading="lazy" decoding="async">`
+              : mark
+                ? html`<img src="${mark}" alt="" width="320" height="180" loading="lazy" decoding="async">`
+                : html`<span class="laptop-word">${s.name}</span>`}
+          </span>
+        </span>
+        <span class="laptop-base"></span>
+      </span>`;
+  const meta = html`
+      <div class="site-meta">
+        <h3 class="site-name">${s.name}</h3>
+        <p class="site-what">${s.what}</p>
+        ${s.url
+          ? html`<span class="site-url">${domain(s.url)} ${icon("arrow", "arrow-icon")}</span>`
+          : html`<span class="site-url is-pending">Link coming soon</span>`}
+      </div>`;
+  return s.url
+    ? html`<li class="site"><a class="site-card" href="${s.url}" target="_blank" rel="noopener noreferrer" data-tilt>${screen}${meta}<span class="visually-hidden"> (opens in a new tab)</span></a></li>`
+    : html`<li class="site"><div class="site-card" data-tilt>${screen}${meta}</div></li>`;
 };
 
 const websitesSection = () => html`
   <section class="websites" id="websites" aria-labelledby="websites-title">
+    ${rowHead("websites", "Websites I’ve built", "websites")}
+    <div class="shelf" data-shelf>
+      <ul class="shelf-track site-track" role="list" data-shelf-track>${sites.map(siteCard)}</ul>
+    </div>
+  </section>`;
+
+const servicesSection = () => html`
+  <section class="services" id="services" aria-labelledby="services-title">
     <div class="shell">
-      <div class="section-head" data-reveal>
-        <p class="section-kicker">Web design &amp; development</p>
-        <h2 id="websites-title">Websites I’ve built</h2>
-        <p class="section-sub">Clinics, cafés, clubs and event companies, from launch pages to booking and payments.</p>
-      </div>
-      <ul class="site-grid" role="list">${sites.map(siteCard)}</ul>
+      <h2 id="services-title" class="row-title" data-reveal>What I do</h2>
+      <ul class="service-grid" role="list">
+        ${services.map((s, i) => html`<li class="service service-${i + 1}" data-reveal data-tilt>${icon(s.icon)}<h3>${s.title}</h3><p>${s.body}</p></li>`)}
+      </ul>
     </div>
   </section>`;
 
 const aboutSection = () => html`
   <section class="about" id="about" aria-labelledby="about-title">
     <div class="shell about-inner">
-      <div class="about-badge" aria-hidden="true" data-reveal>
-        <div class="badge-3d"><span>CN</span></div>
-      </div>
+      <div class="about-badge" aria-hidden="true" data-reveal><div class="badge-3d"><span>CN</span></div></div>
       <div class="about-copy" data-reveal>
-        <p class="section-kicker">About me</p>
         <h2 id="about-title">${about.title}</h2>
-        ${about.body.map((p) => html`<p>${p}</p>`)}
-        <p class="passion"><span>My passion</span>${about.passion}</p>
+        <p>${about.body}</p>
+        <ul class="facts" role="list">${about.facts.map((f) => html`<li>${icon(f.icon)}<span>${f.text}</span></li>`)}</ul>
       </div>
-    </div>
-    <div class="shell">
-      <h3 class="sub-title" data-reveal>What I do</h3>
-      <ul class="skills" role="list">
-        ${skills.map((s, i) => html`<li class="skill skill-${i + 1}" data-reveal data-tilt>${icon(s.icon)}<h4>${s.title}</h4><p>${s.body}</p></li>`)}
-      </ul>
-      <h3 class="sub-title" data-reveal>Tools I use</h3>
-      <ul class="tools" role="list" data-reveal>${tools.map((t, i) => html`<li class="tool-${(i % 6) + 1}">${t}</li>`)}</ul>
     </div>
   </section>`;
-
-const directLink = (label, emoji, href, value) =>
-  value
-    ? html`<a class="direct" href="${href}" ${href.startsWith("http") ? html`target="_blank" rel="noopener noreferrer"` : ""}><span aria-hidden="true">${emoji}</span><span>${label}<b>${value}</b></span></a>`
-    : html`<span class="direct is-pending"><span aria-hidden="true">${emoji}</span><span>${label}<b>Add in content/site.mjs</b></span></span>`;
 
 export const contactForm = ({ values = {}, errors = {} } = {}) => html`
   <form class="contact-form" action="/api/contact" method="post" novalidate data-contact-form>
@@ -217,25 +215,21 @@ export const contactForm = ({ values = {}, errors = {} } = {}) => html`
 
 const contactSection = () => html`
   <section class="contact" id="contact" aria-labelledby="contact-title">
-    <div class="shell contact-inner">
-      <div class="contact-copy" data-reveal>
-        <p class="section-kicker">Let’s work together</p>
-        <h2 id="contact-title">Need a video or a website?</h2>
-        <p>Tell me what you have in mind. I’ll reply with ideas, timing and a price.</p>
-        <div class="directs">
-          ${directLink("Call", "📞", `tel:${(contact.phone ?? "").replace(/\s+/g, "")}`, contact.phone)}
-          ${directLink("WhatsApp", "💬", `https://wa.me/${contact.whatsapp ?? ""}`, contact.whatsapp ? "Message me" : null)}
-          ${directLink("Email", "✉️", `mailto:${contact.email ?? ""}`, contact.email)}
-        </div>
+    <div class="shell contact-inner" data-reveal>
+      <h2 id="contact-title">Let’s build something.</h2>
+      <p>Website, app, AI agent, automation, video or ads. Message me and tell me what you need.</p>
+      <div class="directs">
+        <a class="direct direct-wa" href="${whatsappHref()}" target="_blank" rel="noopener noreferrer">${icon("whatsapp")}<span>WhatsApp<b>${contact.phone}</b></span><span class="visually-hidden"> (opens WhatsApp with a message ready)</span></a>
+        <a class="direct" href="tel:${contact.phone.replace(/\s+/g, "")}">${icon("phone")}<span>Call<b>${contact.phone}</b></span></a>
+        <a class="direct" href="mailto:${contact.email}?subject=${encodeURIComponent("Project enquiry")}">${icon("mail")}<span>Email<b>${contact.email}</b></span></a>
       </div>
-      <div data-reveal>${contactForm()}</div>
     </div>
   </section>`;
 
 export function renderHome() {
   return layout({
     path: "/",
-    description: `${me.name}, video editor, motion designer and web developer in ${me.location}. Watch the videos and see the websites.`,
-    body: html`${hero()}${videosSection()}${websitesSection()}${aboutSection()}${contactSection()}`,
+    description: `${me.name} builds with AI: agents, automations, websites, apps and videos, plus Google Ads, SEO and SMO. Based in ${me.location}.`,
+    body: html`${hero()}${videosSection()}${websitesSection()}${servicesSection()}${aboutSection()}${contactSection()}`,
   });
 }

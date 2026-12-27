@@ -5,20 +5,20 @@ export const me = {
   name: "Cheepu Nikhilesh",
   short: "Nikhilesh",
   location: "Hyderabad, India",
-  roles: ["Video editor", "Motion designer", "Web developer"],
+  roles: ["AI builder", "Websites & apps", "Videos & motion", "Digital marketing"],
 };
 
 export const hook = {
   kicker: "Hi, I’m Nikhilesh 👋",
-  lines: ["Videos that stop", "the scroll."],
-  accent: "Websites that get the call.",
-  intro:
-    "I edit and animate short videos (reels, ads, 3D explainers and brand films) and I design and build websites. Need one, or both? You’re in the right place.",
+  title: "I build things",
+  accent: "with AI.",
+  intro: "AI agents, automations, websites, apps and videos, made with whatever AI tool is newest and best for the job.",
+  chips: ["AI agents", "Automations", "Websites", "Apps", "Videos", "Google Ads", "SEO & SMO"],
 };
 
 /*
- * Videos shown in the shelf, in order. Pick your favourites by editing this list.
- * Any id from content/videos.mjs with a playable file works.
+ * Videos in the side-scrolling row, in order. Any id from content/videos.mjs works.
+ * A card plays inline (muted) while on screen once its .mp4 is in public/media/work/.
  */
 export const featured = [
   ["shantilal-outside-that-door", "Brand film"],
@@ -44,50 +44,47 @@ export const featured = [
 export const videoCount = videos.length;
 
 /*
- * Websites. Add the live link in `url` (for example "https://bassik.in") and it becomes a "Visit site" button.
- * Drop a screenshot at public/media/sites/previews/<id>.webp (16:10 works best) and it replaces the logo preview.
+ * Websites, shown in this order. `url` turns the card into a link.
+ * A screenshot at public/media/sites/previews/<id>.webp (16:10) fills the laptop screen; otherwise the logo shows.
  */
 export const sites = [
-  { id: "shantilal", name: "Shantilal Hospital", what: "Hospital website with doctors, departments, a staff area and an ads-insights panel.", stack: ["Next.js", "Prisma", "Clerk", "GSAP"], url: null },
-  { id: "bassik", name: "Bassik", what: "Growth-agency site plus one reservations hub for a dozen venues, with WhatsApp confirmations.", stack: ["Next.js", "Prisma", "NextAuth"], url: "https://bassik.in" },
-  { id: "tribeca", name: "Tribeca Cafe", what: "Café site with event tickets, loyalty points, payments and an admin area.", stack: ["Next.js", "Prisma", "Clerk"], url: null },
-  { id: "clubrogue", name: "Club Rogue", what: "Table booking for three outlets, with online confirmation fees.", stack: ["Next.js", "Prisma", "Razorpay"], url: null },
-  { id: "prodental", name: "Pro Dental", what: "Dental implant clinic website with an admin area.", stack: ["Next.js", "Prisma"], url: null },
-  { id: "firefly", name: "Firefly", what: "Telugu club site for food, DJs and party nights.", stack: ["Next.js", "Framer Motion"], url: null },
-  { id: "kiik69", name: "KIIK 69 Sports Bar", what: "Sports bar website with a structured, easy-to-update menu.", stack: ["Next.js", "Prisma"], url: null },
-  { id: "jsliveevents", name: "JS Live Events", what: "Website for an LED, live-streaming and drone event company.", stack: ["Next.js", "Framer Motion"], url: null },
-  { id: "mirchixpress", name: "Mirchi Xpress", what: "Catering website with a checked enquiry form.", stack: ["Next.js", "Zod"], url: null },
-  { id: "hopcity", name: "Hopcity Brew Co.", what: "Coming-soon page with a waitlist.", stack: ["Next.js", "PostgreSQL"], url: null },
-  { id: "skyhy", name: "SkyHy Live", what: "Animated launch page for a rooftop venue.", stack: ["Next.js", "Framer Motion"], url: null },
-  { id: "alehouse", name: "Alehouse", what: "Themed holding site with a carousel and motion.", stack: ["Next.js", "Framer Motion"], url: null },
-  { id: "avocart", name: "Avocart", what: "Launch page with an editable admin and subscriber export.", stack: ["Next.js", "PostgreSQL"], url: null },
+  { id: "shantilal", name: "Shantilal Hospital", what: "24/7 hospital site with doctors, departments and bookings.", url: "https://shantilalhospital.in" },
+  { id: "prodental", name: "Pro Dental", what: "Dental implant clinic site with an admin area.", url: "https://prodentalclinics.com" },
+  { id: "tribeca", name: "Tribeca Cafe", what: "Café site with event tickets, loyalty and payments.", url: "https://cafetribeca.in" },
+  { id: "bassik", name: "Bassik", what: "Growth agency site and a reservations hub for venues.", url: "https://bassik.in" },
+  { id: "clubrogue", name: "Club Rogue", what: "Table booking for three outlets.", url: "https://clubrogue.in" },
+  { id: "hopcity", name: "Hopcity Brew Co.", what: "Rooftop microbrewery launch page with a guest list.", url: "https://hopcitybrew.co" },
+  { id: "skyhy", name: "SkyHy Live", what: "Rooftop venue site with packages and reservations.", url: "https://www.skyhy.live" },
+  { id: "alehouse", name: "Alehouse", what: "Pub site with menu, offers, tickets and table booking.", url: "https://www.alehouse.club" },
+  { id: "kiik69", name: "KIIK 69 Sports Bar", what: "Sports bar site with an easy-to-update menu.", url: null },
+  { id: "firefly", name: "Firefly", what: "Telugu club site for food, DJs and party nights.", url: null },
+  { id: "jsliveevents", name: "JS Live Events", what: "LED, live-streaming and drone event company.", url: null },
+  { id: "mirchixpress", name: "Mirchi Xpress", what: "Catering site with an enquiry form.", url: null },
+  { id: "avocart", name: "Avocart", what: "Launch page with an editable admin.", url: null },
+];
+
+export const services = [
+  { icon: "bot", title: "AI agents & automations", body: "Agents and workflows that answer, book, follow up and report for you." },
+  { icon: "code", title: "Websites & apps", body: "Fast sites and web apps with bookings, payments and admin panels." },
+  { icon: "film", title: "Videos & motion", body: "Reels, ads, 3D explainers and brand films, edited and animated." },
+  { icon: "ads", title: "Google Ads", body: "Search and local campaigns set up, tracked and tuned." },
+  { icon: "search", title: "SEO", body: "Pages people and search engines can find and understand." },
+  { icon: "share", title: "SMO", body: "Social media pages, content and posting that stay consistent." },
 ];
 
 export const about = {
-  title: "Story first, then the craft.",
-  body: [
-    "I’m a creative technologist from Hyderabad. I love the moment a rough idea becomes something people actually stop for, whether that’s a 30-second reel or a site that takes bookings.",
-    "I write, edit and animate videos in English, Telugu and Hindi, and I build the websites those videos point to. My motion work is made in code, so every frame stays editable and quick to change.",
+  title: "Builder, agency owner, restaurant owner.",
+  body: "I’m from Hyderabad and I build with AI every day. If a new AI tool drops, I’m trying it that week.",
+  facts: [
+    { icon: "briefcase", text: "I run an agency with multiple clients, including hospitality brands." },
+    { icon: "plate", text: "I own a few restaurants, so I build for businesses like my own." },
+    { icon: "rocket", text: "A new project of my own is on the way." },
   ],
-  passion: "Making a stranger care in the first three seconds.",
 };
 
-export const skills = [
-  { icon: "film", title: "Video editing", body: "Reels, ads and brand films with tight pacing, captions, sound design and colour." },
-  { icon: "cube", title: "Motion & 3D", body: "Animated explainers, 3D scenes and kinetic type that make ideas easy to follow." },
-  { icon: "code", title: "Websites", body: "Fast, good-looking sites with bookings, payments, ticketing and admin panels." },
-  { icon: "spark", title: "Content strategy", body: "Series ideas, hooks and ad cuts planned around what your customers ask." },
-];
-
-export const tools = [
-  "Remotion", "HyperFrames", "Three.js", "GSAP", "FFmpeg", "ElevenLabs",
-  "Next.js", "React", "TypeScript", "Prisma", "PostgreSQL", "Razorpay", "Clerk", "Framer Motion",
-];
-
-/* Add your real details here; empty ones show as placeholders on the page. */
 export const contact = {
-  phone: null, // "+91 ..."
-  whatsapp: null, // "91XXXXXXXXXX" (digits only)
-  email: null,
-  instagram: null,
+  phone: "+91 70138 84485",
+  whatsapp: "917013884485",
+  whatsappMessage: "Hi Nikhilesh, I saw your portfolio and I’d like to talk about a project.",
+  email: "chnikhilesh5@gmail.com",
 };

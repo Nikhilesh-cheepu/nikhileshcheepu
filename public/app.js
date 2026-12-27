@@ -105,23 +105,62 @@
     heroReel.resume = () => { heroReel.held = false; sync(); };
   }
 
-  /* ---------- Video shelf arrows ---------- */
-  const track = document.querySelector("[data-shelf-track]");
-  const prev = document.querySelector("[data-shelf-prev]");
-  const next = document.querySelector("[data-shelf-next]");
-  if (track && prev && next) {
-    prev.hidden = false;
-    next.hidden = false;
-    const step = () => Math.max(track.clientWidth * 0.8, 240);
-    const update = () => {
-      prev.disabled = track.scrollLeft < 8;
-      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+  /* ---------- Side-scrolling rows: arrows plus a 3D lean based on each card's distance from centre ---------- */
+  for (const section of document.querySelectorAll("section")) {
+    const track = section.querySelector("[data-shelf-track]");
+    if (!track) continue;
+    const arrows = section.querySelector("[data-shelf-arrows]");
+    const prev = section.querySelector("[data-shelf-prev]");
+    const next = section.querySelector("[data-shelf-next]");
+    const cards = [...track.children];
+    let frame = 0;
+    const lean = () => {
+      frame = 0;
+      const half = track.clientWidth / 2;
+      for (const card of cards) {
+        const p = motionOn() ? Math.max(-1, Math.min(1, (card.offsetLeft - track.scrollLeft + card.offsetWidth / 2 - half) / half)) : 0;
+        card.style.setProperty("--p", p.toFixed(3));
+        card.style.setProperty("--a", Math.abs(p).toFixed(3));
+      }
+      if (prev && next) {
+        prev.disabled = track.scrollLeft < 8;
+        next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+      }
     };
-    prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: motionOn() ? "smooth" : "auto" }));
-    next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: motionOn() ? "smooth" : "auto" }));
-    track.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    update();
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(lean); };
+    if (arrows && prev && next) {
+      arrows.hidden = false;
+      const step = () => Math.max(track.clientWidth * 0.8, 240);
+      prev.addEventListener("click", () => track.scrollBy({ left: -step(), behavior: motionOn() ? "smooth" : "auto" }));
+      next.addEventListener("click", () => track.scrollBy({ left: step(), behavior: motionOn() ? "smooth" : "auto" }));
+    }
+    track.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motionListeners.push(schedule);
+    lean();
+  }
+
+  /* ---------- Row videos play silently while on screen; tapping opens them with sound ---------- */
+  const inline = { held: false, sync() {} };
+  const rowVideos = [...document.querySelectorAll("video[data-inline]")];
+  if (rowVideos.length && "IntersectionObserver" in window) {
+    const visible = new Set();
+    inline.sync = () => {
+      for (const v of rowVideos) {
+        if (motionOn() && !inline.held && visible.has(v)) {
+          if (v.preload === "none") v.preload = "auto";
+          v.play().catch(() => { /* poster stays */ });
+        } else if (!v.paused) {
+          v.pause();
+        }
+      }
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.isIntersecting ? visible.add(e.target) : visible.delete(e.target);
+      inline.sync();
+    }, { threshold: 0.6 });
+    rowVideos.forEach((v) => io.observe(v));
+    motionListeners.push(inline.sync);
   }
 
   /* ---------- Current section in nav ---------- */
@@ -159,6 +198,8 @@
       player.setAttribute("aria-label", `${link.dataset.title} video`);
       player.src = link.getAttribute("href");
       heroReel.pause();
+      inline.held = true;
+      inline.sync();
       dialog.showModal();
       dialog.querySelector(".clip-close").focus();
       player.play().catch(() => { /* native controls remain available */ });
@@ -170,6 +211,8 @@
       player.removeAttribute("src");
       player.load();
       heroReel.resume();
+      inline.held = false;
+      inline.sync();
       opener?.focus();
     });
   }

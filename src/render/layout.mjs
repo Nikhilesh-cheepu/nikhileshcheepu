@@ -4,11 +4,12 @@ import { me } from "../../content/site.mjs";
 export const nav = [
   { href: "/#videos", label: "Videos" },
   { href: "/#websites", label: "Websites" },
+  { href: "/#services", label: "Services" },
   { href: "/#about", label: "About" },
 ];
 
 export function layout({ title, description, path = "/", body, bodyClass = "" }) {
-  const fullTitle = title ? `${title} — ${me.name}` : `${me.name} — Videos & Websites`;
+  const fullTitle = title ? `${title} — ${me.name}` : `${me.name} — I build with AI`;
   return `<!doctype html>${toString(html`
 <html lang="en">
 <head>

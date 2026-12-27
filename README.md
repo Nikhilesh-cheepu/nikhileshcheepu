@@ -1,20 +1,20 @@
 # Cheepu Nikhilesh — portfolio
 
-A one-page portfolio for Cheepu Nikhilesh: hook, videos, websites, about and contact. It has no dependencies; it runs on Node's built-in `http`, `sqlite` and test runner.
+A one-page portfolio for Cheepu Nikhilesh: an AI-builder hook, side-scrolling videos and websites, services, about and contact. It has no dependencies; it runs on Node's built-in `http`, `sqlite` and test runner.
 
 ## Edit the page
 
 Everything visible lives in [`content/site.mjs`](content/site.mjs):
 
-- `hook`: headline and intro.
-- `featured`: the videos in the shelf, in order. Use any id from `content/videos.mjs`.
-- `sites`: each website. Put the live address in `url` to show a "Visit site" button; leave it `null` for "Link coming soon".
-- `about`, `skills`, `tools`: the about section.
-- `contact`: phone, WhatsApp and email. Empty ones show as placeholders.
+- `hook`: headline, intro and the chips under it.
+- `featured`: the videos in the side-scrolling row, in order. Use any id from `content/videos.mjs`.
+- `sites`: each website, in order. Put the live address in `url` to make the card a link; leave it `null` for "Link coming soon".
+- `services`, `about`: the "What I do" cards and the short about block.
+- `contact`: phone, WhatsApp number (digits only), the ready-made WhatsApp message and email.
 
-Website screenshots: save them as `public/media/sites/previews/<id>.webp` (16:10) and they replace the logo preview automatically.
+Website screenshots: `public/media/sites/previews/<id>.webp` (1280×800 captures scaled to 960×600) fill the laptop screen; without one, the logo shows on the brand colour.
 
-Videos: a card plays only when its file exists in `public/media/work/`. Otherwise it shows the poster with "Video coming soon". To rebuild the files from the original exports, run `node scripts/import-media.mjs --featured` (needs ffmpeg; the originals are only read).
+Videos: a card plays silently while it's on screen, and tapping it opens the video with sound, but only when its file exists in `public/media/work/`. Until then the card shows its poster. To rebuild the files from the original exports, run `node scripts/import-media.mjs --featured` (needs ffmpeg; the originals are only read).
 
 ## Run it
 
@@ -51,6 +51,6 @@ The form validates input, rejects cross-origin posts, rate-limits by connection 
 
 ## Before publishing
 
-- Add website links, screenshots and contact details in `content/site.mjs`; check the hook and about copy.
+- Restore the video files (see above) and confirm the email address in `content/site.mjs`.
 - Remove `<meta name="robots" content="noindex">` from `src/render/layout.mjs`.
 - Choose a host and a contact delivery service. The server binds to `127.0.0.1` by default.
