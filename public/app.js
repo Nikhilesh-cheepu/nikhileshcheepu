@@ -91,7 +91,8 @@
   if (reel) {
     let inView = true;
     const sync = () => {
-      if (motionOn() && inView && !heroReel.held) {
+      const shown = reel.closest("[data-stage]")?.classList.contains("is-active") ?? true;
+      if (motionOn() && inView && shown && !heroReel.held) {
         if (reel.preload === "none") reel.preload = "auto";
         reel.play().catch(() => { /* poster stays */ });
       } else {
@@ -103,6 +104,36 @@
     motionListeners.push(sync);
     heroReel.pause = () => { heroReel.held = true; sync(); };
     heroReel.resume = () => { heroReel.held = false; sync(); };
+    heroReel.sync = sync;
+  }
+
+  /* ---------- Hero scenes: flip between AI, websites and videos while the hero is on screen ---------- */
+  const stages = [...document.querySelectorAll("[data-stage]")];
+  const dots = [...document.querySelectorAll("[data-scene-dots] i")];
+  if (scene && stages.length > 1) {
+    let current = 0;
+    let timer = 0;
+    let heroVisible = true;
+    const show = (index) => {
+      const leaving = stages[current];
+      leaving.classList.remove("is-active");
+      leaving.classList.add("is-leaving");
+      setTimeout(() => leaving.classList.remove("is-leaving"), 900);
+      current = index;
+      stages[current].classList.add("is-active");
+      dots.forEach((d, i) => d.classList.toggle("is-active", i === current));
+      heroReel.sync?.();
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      if (motionOn() && heroVisible && !document.hidden) {
+        timer = setTimeout(() => { show((current + 1) % stages.length); schedule(); }, 4200);
+      }
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting; schedule(); }, { threshold: 0.3 }).observe(scene);
+    document.addEventListener("visibilitychange", schedule);
+    motionListeners.push(schedule);
+    schedule();
   }
 
   /* ---------- Side-scrolling rows: arrows plus a 3D lean based on each card's distance from centre ---------- */

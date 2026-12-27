@@ -35,8 +35,15 @@ const icon = (name, cls = "icon") => html`<svg class="${cls}" viewBox="0 0 24 24
 
 const whatsappHref = () => `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(contact.whatsappMessage)}`;
 
+const browser = (s, cls) => html`<div class="browser ${cls}">
+            <div class="browser-bar"><i></i><i></i><i></i><span>${domain(s.url ?? s.name)}</span></div>
+            <div class="browser-view"><img src="${preview(s.id)}" alt="" width="960" height="600"></div>
+          </div>`;
+
 const hero = () => {
-  const shot = sites.find((s) => preview(s.id)) ?? null;
+  const shots = sites.filter((s) => preview(s.id));
+  const [front, back] = [shots[0], shots[2] ?? shots[1]];
+  const posters = [featured[2], featured[4]].filter(Boolean);
   return html`
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
@@ -53,26 +60,38 @@ const hero = () => {
       </div>
       <div class="scene" data-scene aria-hidden="true">
         <div class="scene-inner">
-          <span class="shape orb"><b>AI</b></span>
           <div class="shape cube"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <span class="shape sphere s2"></span>
           <span class="shape ring"></span>
-          ${shot
-            ? html`<div class="browser browser-hero">
-            <div class="browser-bar"><i></i><i></i><i></i><span>${domain(shot.url ?? shot.name)}</span></div>
-            <div class="browser-view"><img src="${preview(shot.id)}" alt="" width="960" height="600"></div>
+          <div class="stage stage-ai is-active" data-stage>
+            <span class="orb"><b>AI</b></span>
+            <div class="chat">
+              <p class="bubble bubble-in">Table for 4 tonight?</p>
+              <p class="bubble bubble-out">Booked for 8 PM ✓</p>
+              <p class="bubble bubble-in">Can I see the menu?</p>
+              <p class="bubble bubble-out">Sent on WhatsApp 📄</p>
+            </div>
+            <span class="tag">🤖 AI agents &amp; automations</span>
+          </div>
+          ${front
+            ? html`<div class="stage stage-web" data-stage>
+            ${back ? browser(back, "browser-back") : ""}
+            ${browser(front, "browser-front")}
+            <span class="tag">💻 Websites &amp; apps</span>
           </div>`
             : ""}
-          <div class="phone">
-            ${asset(heroReel.src)
-              ? html`<video class="phone-video" muted playsinline loop preload="none" poster="${heroReel.poster}" data-hero-reel>
-              <source src="${heroReel.src}" type="video/mp4">
-            </video>`
-              : html`<img class="phone-video" src="${heroReel.poster}" alt="" width="432" height="768">`}
+          <div class="stage stage-video" data-stage>
+            ${posters.map((v, i) => html`<img class="poster poster-${i + 1}" src="${v.poster}" alt="" width="540" height="960">`)}
+            <div class="phone">
+              ${asset(heroReel.src)
+                ? html`<video class="phone-video" muted playsinline loop preload="none" poster="${heroReel.poster}" data-hero-reel>
+                <source src="${heroReel.src}" type="video/mp4">
+              </video>`
+                : html`<img class="phone-video" src="${heroReel.poster}" alt="" width="432" height="768">`}
+            </div>
+            <span class="tag">🎬 Videos &amp; motion</span>
           </div>
-          <span class="tag tag-ai">🤖 AI agents</span>
-          <span class="tag tag-web">💻 Websites &amp; apps</span>
-          <span class="tag tag-video">🎬 Videos</span>
+          <div class="scene-dots" data-scene-dots>${[...Array(front ? 3 : 2)].map((_, i) => html`<i${i === 0 ? html` class="is-active"` : ""}></i>`)}</div>
         </div>
       </div>
     </div>
